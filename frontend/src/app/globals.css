@@ -88,11 +88,24 @@ p {
   }
 
   .btn-secondary {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded border border-line bg-transparent px-5 text-sm font-medium tracking-tight text-ink-bright transition-colors duration-200 hover:border-white/25 hover:bg-white/[0.04] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded border border-line bg-transparent px-5 text-sm font-medium tracking-tight text-[#F5F5F0] transition-colors duration-200 hover:border-white/25 hover:bg-white/[0.04] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .field {
-    @apply w-full resize-none rounded border border-line bg-black/50 px-4 py-3 font-mono text-sm leading-relaxed text-ink outline-none placeholder:text-white/30 focus:border-accent/45 focus:ring-1 focus:ring-accent/20;
+    @apply w-full resize-none rounded border border-line bg-black/50 px-4 py-3 font-mono text-sm leading-relaxed outline-none placeholder:text-white/45 focus:border-accent/45 focus:ring-1 focus:ring-accent/20;
+    color: #f5f5f0;
+    caret-color: var(--accent);
+    -webkit-text-fill-color: #f5f5f0;
+  }
+
+  .field:disabled {
+    opacity: 0.8;
+    -webkit-text-fill-color: #f5f5f0;
+  }
+
+  .field::placeholder {
+    color: rgba(245, 245, 240, 0.45);
+    -webkit-text-fill-color: rgba(245, 245, 240, 0.45);
   }
 
   .display {

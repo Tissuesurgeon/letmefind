@@ -73,9 +73,9 @@ export function SearchBox({
               placeholder={PLACEHOLDER}
               disabled={locked || loading}
               className={cn(
-                "field border-line/80 bg-black/45",
-                hero && "placeholder:text-white/28",
-                locked && "cursor-not-allowed opacity-80",
+                "field border-line/80 bg-black/55",
+                hero && "bg-black/60",
+                locked && "cursor-not-allowed",
               )}
             />
           </label>
