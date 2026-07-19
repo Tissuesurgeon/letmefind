@@ -184,7 +184,7 @@ function SearchInner() {
 
   return (
     <PageShell
-      title="Concierge"
+      title="concierge"
       description="Ask in plain English. Your AI concierge researches live listings, explains the match, and saves the top pick on-chain. 1 credit per Find."
     >
       {!isConnected && (
@@ -206,14 +206,16 @@ function SearchInner() {
               type="button"
               onClick={() => void buyCredits()}
               disabled={creditStatus === "pending"}
-              className="btn-secondary h-9 px-3 text-sm"
+              className="btn-secondary h-9 px-3 font-mono text-xs lowercase"
             >
               {creditStatus === "pending"
-                ? "Exchanging…"
-                : "Buy 10 credits · 0.5 MON"}
+                ? "exchanging…"
+                : "→ buy 10 · 0.5 mon"}
             </button>
           )}
-          <span className="text-muted">1 credit per Find</span>
+          <span className="font-mono text-[11px] lowercase tracking-wide text-muted">
+            1 credit / find
+          </span>
         </div>
       )}
 
@@ -234,9 +236,9 @@ function SearchInner() {
               type="button"
               disabled={busy || !isConnected}
               onClick={() => refineWith(chip)}
-              className="border border-white/10 bg-ink-soft px-3 py-1.5 text-xs text-white/75 transition-colors hover:border-white/25 hover:text-white disabled:opacity-40"
+              className="border border-white/10 bg-ink-soft px-3 py-1.5 font-mono text-[11px] lowercase tracking-wide text-white/75 transition-colors hover:border-white/25 hover:text-white disabled:opacity-40"
             >
-              {chip}
+              + {chip}
             </button>
           ))}
         </div>
@@ -245,16 +247,16 @@ function SearchInner() {
       {(gateError || creditError) && (
         <div
           role="alert"
-          className="mt-4 max-w-xl rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"
+          className="mt-4 max-w-xl rounded border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"
         >
           {gateError || creditError}
           {credits === 0 && (
             <button
               type="button"
-              className="mt-3 block text-accent-soft underline-offset-2 hover:underline"
+              className="mt-3 block font-mono text-xs text-accent-soft underline-offset-2 hover:underline"
               onClick={() => void buyCredits()}
             >
-              Exchange 0.5 MON for 10 credits
+              → exchange 0.5 mon for 10 credits
             </button>
           )}
         </div>
@@ -263,9 +265,11 @@ function SearchInner() {
       {searchError && (
         <div
           role="alert"
-          className="mt-4 max-w-2xl rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
+          className="mt-4 max-w-2xl rounded border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
         >
-          <p className="font-medium text-rose-100">Search failed</p>
+          <p className="font-mono text-xs lowercase tracking-wide text-rose-100">
+            ▸ search failed
+          </p>
           <p className="mt-1 leading-relaxed">{searchError}</p>
           <p className="mt-2 text-rose-100/80">
             Failed research does not keep your credit — ask again when ready.
@@ -282,8 +286,8 @@ function SearchInner() {
 
       {isConnected && !q && (
         <div className="mt-10 max-w-xl">
-          <p className="text-base text-white/90">Start a conversation</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
+          <p className="label-tech mb-2">▸ start a conversation</p>
+          <p className="text-sm leading-relaxed text-muted">
             Example: a hotel in Bali for 5 nights under $450 near the beach with
             breakfast. The concierge replies with a short take, then equal
             recommendation cards — not a filterable browse page.
@@ -367,8 +371,8 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <PageShell title="Concierge" description="Loading…">
-          <p className="text-sm text-muted">Loading…</p>
+        <PageShell title="concierge" description="Loading…">
+          <p className="font-mono text-sm text-muted">loading…</p>
         </PageShell>
       }
     >

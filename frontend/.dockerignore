@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+dist
+.env
+.env.*
+.env.local
+*.md
+.DS_Store
+coverage
+.turbo
+npm-debug.log*

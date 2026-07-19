@@ -40,26 +40,26 @@ export function ConciergeTurn({
   return (
     <div className="space-y-6">
       <div className="flex justify-end">
-        <div className="max-w-[min(36rem,92%)] border border-white/15 bg-accent/10 px-4 py-3 text-sm leading-relaxed text-white">
+        <div className="max-w-[min(36rem,92%)] border border-accent/25 bg-accent/10 px-4 py-3 text-sm leading-relaxed text-ink-bright shadow-insetTop">
           {userText}
         </div>
       </div>
 
       <div className="flex gap-3">
         <div
-          className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center border border-accent/40 bg-ink-panel text-[10px] font-semibold tracking-wide text-accent-soft"
+          className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center border border-accent/40 bg-ink-panel font-mono text-[10px] font-semibold lowercase tracking-wide text-accent-soft"
           aria-hidden
         >
-          AI
+          ai
         </div>
         <div className="min-w-0 flex-1 space-y-4">
-          <div className="border border-white/10 bg-ink-soft px-4 py-3 text-sm leading-relaxed text-white/90 sm:px-5 sm:py-4 sm:text-base">
+          <div className="border border-line bg-ink-soft px-4 py-3 text-sm leading-relaxed text-ink-text/90 shadow-insetTop sm:px-5 sm:py-4 sm:text-base">
             {assistantMessage}
           </div>
 
           {parsed && (
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-muted">
-              <span>Understood</span>
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono text-[11px] lowercase tracking-wide text-muted">
+              <span className="text-accent-soft">▸ understood</span>
               <span className="text-white/80">{parsed.destination}</span>
               {parsed.budget != null && (
                 <span className="font-mono text-accent-soft">

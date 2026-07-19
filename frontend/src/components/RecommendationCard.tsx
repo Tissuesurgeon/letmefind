@@ -36,10 +36,10 @@ export function RecommendationCard({
 
   return (
     <motion.article
-      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="flex h-full min-w-0 flex-col overflow-hidden border border-white/10 bg-ink-soft"
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      className="group flex h-full min-w-0 flex-col overflow-hidden border border-line bg-ink-soft shadow-insetTop transition-colors hover:border-white/20"
     >
       <Link
         href={href}
@@ -50,15 +50,16 @@ export function RecommendationCard({
           <HotelGallery
             src={hotel.image}
             alt={hotel.name}
-            className="absolute inset-0 h-full w-full transition-opacity hover:opacity-95"
+            className="absolute inset-0 h-full w-full transition-opacity group-hover:opacity-95"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-ink-panel text-sm text-muted">
             Photo unavailable
           </div>
         )}
-        <span className="absolute right-3 top-3 border border-accent/40 bg-ink/85 px-2.5 py-1 font-mono text-xs font-semibold text-accent-soft backdrop-blur-sm">
-          {hotel.confidence}% Match
+        <span className="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-ink-soft to-transparent" />
+        <span className="absolute right-3 top-3 border border-accent/35 bg-ink/90 px-2.5 py-1 font-mono text-[11px] lowercase tracking-wide text-accent-soft backdrop-blur-sm">
+          {hotel.confidence}% match
         </span>
       </Link>
 
@@ -68,11 +69,11 @@ export function RecommendationCard({
             <Link
               href={href}
               onClick={openDetails}
-              className="text-base font-semibold tracking-tight text-white transition-colors hover:text-accent-soft sm:text-lg"
+              className="text-base font-semibold tracking-tight text-ink-bright transition-colors hover:text-accent-soft sm:text-lg"
             >
               {hotel.name}
             </Link>
-            <p className="mt-1 line-clamp-1 text-sm text-white/65">
+            <p className="mt-1 line-clamp-1 text-sm text-white/55">
               {hotel.location || hotel.source}
             </p>
           </div>
@@ -87,15 +88,13 @@ export function RecommendationCard({
         </div>
 
         {reasons.length > 0 && (
-          <div className="rounded border border-white/10 bg-black/25 p-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-soft">
-              Why I recommend this
-            </p>
+          <div className="border border-line bg-ink-panel/60 p-3">
+            <p className="label-tech mb-2">▸ why this stay</p>
             <ul className="space-y-1.5">
               {reasons.slice(0, 3).map((reason) => (
                 <li
                   key={reason}
-                  className="flex items-start gap-2 text-sm leading-snug text-white/75"
+                  className="flex items-start gap-2 text-sm leading-snug text-white/70"
                 >
                   <span
                     className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent"
@@ -114,7 +113,7 @@ export function RecommendationCard({
             onClick={openDetails}
             className="btn-primary h-9 px-3 text-sm"
           >
-            View details
+            → details
           </Link>
           {onAsk && (
             <button
@@ -122,7 +121,7 @@ export function RecommendationCard({
               onClick={onAsk}
               className="btn-secondary h-9 px-3 text-sm"
             >
-              Ask about this stay
+              ask about this
             </button>
           )}
           {onSave && (
@@ -132,7 +131,7 @@ export function RecommendationCard({
               disabled={saving}
               className="btn-secondary h-9 px-3 text-sm"
             >
-              {saving ? "Saving…" : "Save"}
+              {saving ? "saving…" : "↗ save"}
             </button>
           )}
         </div>

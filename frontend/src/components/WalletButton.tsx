@@ -104,16 +104,16 @@ export function WalletButton() {
             type="button"
             onClick={() => void switchChainAsync({ chainId: monadTestnet.id })}
             disabled={switching}
-            className="rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-200"
+            className="rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 font-mono text-[11px] lowercase tracking-wide text-amber-200"
           >
-            {switching ? "Switching…" : "Switch to Monad"}
+            {switching ? "switching…" : "→ switch to monad"}
           </button>
         )}
         <button
           type="button"
           onClick={() => void disconnectAsync()}
           disabled={disconnecting}
-          className="rounded border border-white/15 bg-white/[0.04] px-3 py-2 font-mono text-xs text-white transition hover:bg-white/[0.08]"
+          className="rounded border border-white/15 bg-white/[0.04] px-3 py-2 font-mono text-[11px] lowercase tracking-wide text-white transition hover:bg-white/[0.08]"
           title={
             activeConnector
               ? `${address} · ${activeConnector.name}`
@@ -132,9 +132,9 @@ export function WalletButton() {
         type="button"
         disabled={isPending}
         onClick={() => void onPrimaryClick()}
-        className="btn-secondary h-10 px-4"
+        className="btn-secondary h-10 px-4 font-mono text-xs lowercase"
       >
-        {isPending ? "Connecting…" : "Connect wallet"}
+        {isPending ? "connecting…" : "→ connect"}
       </button>
 
       {open && wallets.length > 1 && (
@@ -146,8 +146,8 @@ export function WalletButton() {
             onClick={() => setOpen(false)}
           />
           <div className="absolute right-0 top-full z-[70] mt-2 min-w-[14rem] overflow-hidden rounded border border-white/15 bg-ink-soft shadow-panel">
-            <p className="border-b border-white/10 px-3 py-2 text-[11px] text-muted">
-              Choose a wallet
+            <p className="border-b border-white/10 px-3 py-2 font-mono text-[11px] lowercase tracking-wide text-muted">
+              // choose wallet
             </p>
             <ul className="py-1">
               {wallets.map((connector) => (

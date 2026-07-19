@@ -42,6 +42,9 @@ const monadChainId = process.env.NEXT_PUBLIC_MONAD_CHAIN_ID || "10143";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Required for the frontend Dockerfile (Railway / container deploys).
+  // Vercel also supports standalone builds.
+  output: "standalone",
   env: {
     NEXT_PUBLIC_API_URL: apiUrl,
     NEXT_PUBLIC_HOTEL_REGISTRY_ADDRESS: registryAddress,

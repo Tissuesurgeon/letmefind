@@ -44,57 +44,64 @@ export function SearchBox({
     <form onSubmit={handleSubmit} className="w-full">
       <div
         className={cn(
-          "flex flex-col gap-3 sm:flex-row sm:items-end",
-          hero
-            ? "rounded border border-white/20 bg-ink/80 p-3 sm:gap-4 sm:p-4"
-            : "rounded border border-white/10 bg-ink-soft p-3 sm:gap-4 sm:p-4",
-          locked && "opacity-75",
+          "terminal-frame",
+          hero ? "bg-black/75 backdrop-blur-sm" : "bg-ink-soft",
+          locked && "opacity-80",
         )}
       >
-        <label className="flex-1">
-          <span
-            className={cn(
-              "mb-2 block text-xs font-medium tracking-wide",
-              hero ? "text-white/60" : "text-white/55",
-            )}
-          >
-            Ask the concierge
+        <div className="terminal-chrome">
+          <span className="flex gap-1.5" aria-hidden>
+            <span className="h-2 w-2 rounded-full bg-white/15" />
+            <span className="h-2 w-2 rounded-full bg-white/15" />
+            <span className="h-2 w-2 rounded-full bg-accent/70" />
           </span>
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={large ? 3 : 2}
-            placeholder={PLACEHOLDER}
-            disabled={locked || loading}
-            className={cn(
-              "field",
-              hero && "border-white/15 bg-black/50 placeholder:text-white/30",
-              !hero && "bg-ink/50",
-              locked && "cursor-not-allowed opacity-80",
-            )}
-          />
-        </label>
-        <button
-          type="submit"
-          disabled={locked || loading || !text.trim()}
-          className="btn-primary h-12 shrink-0 px-8"
-        >
-          {loading ? "Researching…" : "Ask"}
-        </button>
+          <span className="font-mono text-[11px] lowercase tracking-[0.14em] text-white/40">
+            ~/ask
+          </span>
+          <span className="ml-auto hidden font-mono text-[10px] lowercase tracking-wide text-white/25 sm:inline">
+            {locked ? "wallet locked" : loading ? "researching" : "ready"}
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-end sm:gap-4 sm:p-4">
+          <label className="flex-1">
+            <span className="sr-only">Hotel search request</span>
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={large ? 3 : 2}
+              placeholder={PLACEHOLDER}
+              disabled={locked || loading}
+              className={cn(
+                "field border-line/80 bg-black/45",
+                hero && "placeholder:text-white/28",
+                locked && "cursor-not-allowed opacity-80",
+              )}
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={locked || loading || !text.trim()}
+            className="btn-primary h-12 shrink-0 px-7"
+          >
+            {loading ? "researching…" : "→ ask"}
+          </button>
+        </div>
       </div>
       {locked ? (
         <p
           className={cn(
-            "mt-3 text-sm",
-            hero ? "text-white/55" : "text-amber-200/80",
+            "mt-3 font-mono text-xs tracking-wide",
+            hero ? "text-white/45" : "text-amber-200/80",
           )}
         >
-          Connect your wallet to ask the concierge.
+          // connect wallet to ask the concierge
+          <span className="cursor-blink" aria-hidden />
         </p>
       ) : (
         hero && (
-          <p className="mt-3 text-sm text-white/35">
-            Dubai under $600 · breakfast · pool · fast WiFi
+          <p className="mt-3 font-mono text-xs tracking-wide text-white/30">
+            e.g. dubai · under $600 · breakfast · pool · wifi
           </p>
         )
       )}

@@ -62,7 +62,7 @@ export default function StayDetailPage() {
   if (!ready) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <p className="text-sm text-muted">Loading stay details…</p>
+        <p className="font-mono text-sm text-muted">loading stay…</p>
       </div>
     );
   }
@@ -72,16 +72,17 @@ export default function StayDetailPage() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <Link
           href="/search"
-          className="text-sm text-accent-soft underline-offset-2 hover:underline"
+          className="font-mono text-xs lowercase tracking-wide text-accent-soft underline-offset-2 hover:underline"
         >
-          ← Back to concierge
+          ← back to concierge
         </Link>
-        <h1 className="display mt-6 text-[clamp(1.75rem,3.5vw,2.5rem)] text-white">
-          Stay not found
+        <p className="label-tech mt-8">▸ not found</p>
+        <h1 className="display mt-3 text-[clamp(1.75rem,3.5vw,2.5rem)] text-white">
+          stay not found
         </h1>
         <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">
           Open a recommendation from your concierge results to see the full
-          detail page. Run a Find, then choose View details on any card.
+          detail page. Run a Find, then choose details on any card.
         </p>
       </div>
     );
@@ -92,12 +93,12 @@ export default function StayDetailPage() {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <Link
           href={backHref}
-          className="text-sm text-accent-soft underline-offset-2 hover:underline"
+          className="font-mono text-xs lowercase tracking-wide text-accent-soft underline-offset-2 hover:underline"
         >
-          ← Back to results
+          ← back to results
         </Link>
-        <span className="font-mono text-xs text-accent-soft">
-          {hotel.confidence}% Match
+        <span className="font-mono text-[11px] lowercase tracking-wide text-accent-soft">
+          {hotel.confidence}% match
         </span>
       </div>
 
@@ -128,9 +129,7 @@ export default function StayDetailPage() {
 
           {hotel.description ? (
             <section>
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-                About this stay
-              </h2>
+              <h2 className="label-tech">▸ about this stay</h2>
               <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-white/85">
                 {hotel.description}
               </p>
@@ -141,9 +140,7 @@ export default function StayDetailPage() {
 
           {reasons.length > 0 ? (
             <section>
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-                Why this match
-              </h2>
+              <h2 className="label-tech">▸ why this match</h2>
               <ul className="mt-4 space-y-2.5">
                 {reasons.map((reason) => (
                   <li
@@ -163,6 +160,7 @@ export default function StayDetailPage() {
         </div>
 
         <aside className="border border-white/10 bg-ink-soft p-5 sm:p-6 lg:sticky lg:top-20">
+          <p className="label-tech mb-3">▸ booking</p>
           {hotel.price != null ? (
             <p className="font-mono text-2xl tracking-tight text-accent-soft">
               ${Math.round(hotel.price)}
@@ -201,7 +199,7 @@ export default function StayDetailPage() {
               rel="noopener noreferrer"
               className="btn-primary h-11 w-full"
             >
-              Continue to booking site
+              ↗ continue to booking
             </a>
             {isConnected && context.query && (
               <button
@@ -211,10 +209,10 @@ export default function StayDetailPage() {
                 className="btn-secondary h-11 w-full"
               >
                 {status === "pending"
-                  ? "Saving…"
+                  ? "saving…"
                   : status === "success"
-                    ? "Saved on-chain"
-                    : "Save research"}
+                    ? "saved on-chain"
+                    : "↗ save research"}
               </button>
             )}
             <button
@@ -228,7 +226,7 @@ export default function StayDetailPage() {
               }
               className="btn-secondary h-11 w-full"
             >
-              Ask about this stay
+              → ask about this stay
             </button>
           </div>
 

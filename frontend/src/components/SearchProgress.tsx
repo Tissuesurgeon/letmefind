@@ -7,13 +7,13 @@ import { cn } from "@/lib/utils";
 export type Stage = "planning" | "searching" | "ranking" | "done" | "error";
 
 const STAGES: { id: Stage; label: string; detail: string }[] = [
-  { id: "planning", label: "Planning", detail: "Extracting preferences" },
+  { id: "planning", label: "planning", detail: "extracting preferences" },
   {
     id: "searching",
-    label: "Searching",
-    detail: "Web research across sources",
+    label: "searching",
+    detail: "web research across sources",
   },
-  { id: "ranking", label: "Ranking", detail: "Scoring and explanations" },
+  { id: "ranking", label: "ranking", detail: "scoring and explanations" },
 ];
 
 type Props = {
@@ -28,7 +28,7 @@ export function SearchProgress({ stage, errorMessage }: Props) {
 
   return (
     <aside className="h-fit lg:sticky lg:top-24">
-      <p className="mb-5 text-sm font-medium text-white/80">Agent status</p>
+      <p className="label-tech mb-5">▸ agent status</p>
       <ol className="space-y-0">
         {STAGES.map((s, idx) => {
           const active = idx === currentIdx && stage !== "done";
@@ -47,20 +47,20 @@ export function SearchProgress({ stage, errorMessage }: Props) {
               )}
               <div
                 className={cn(
-                  "relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border font-mono text-xs",
+                  "relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded border font-mono text-xs",
                   complete && "border-accent/40 bg-accent/15 text-accent-soft",
                   active && !complete && "border-accent text-white",
                   !active && !complete && "border-white/10 text-muted",
                 )}
                 aria-current={active ? "step" : undefined}
               >
-                {complete ? "✓" : idx + 1}
+                {complete ? "✓" : String(idx + 1).padStart(2, "0")}
               </div>
               <div className="min-w-0 flex-1 pt-0.5">
                 <div className="flex items-center gap-2">
                   <span
                     className={cn(
-                      "text-sm font-medium",
+                      "font-mono text-sm lowercase tracking-wide",
                       active || complete ? "text-white" : "text-muted",
                     )}
                   >
@@ -75,7 +75,7 @@ export function SearchProgress({ stage, errorMessage }: Props) {
                     />
                   )}
                 </div>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                <p className="mt-0.5 font-mono text-[11px] leading-relaxed text-muted">
                   {s.detail}
                 </p>
               </div>
@@ -84,9 +84,9 @@ export function SearchProgress({ stage, errorMessage }: Props) {
         })}
       </ol>
       {stage === "error" && (
-        <p className="mt-2 text-xs leading-relaxed text-rose-300">
+        <p className="mt-2 font-mono text-xs leading-relaxed text-rose-300">
           {errorMessage ||
-            "Something failed — adjust the query and try again."}
+            "something failed — adjust the query and try again."}
         </p>
       )}
     </aside>

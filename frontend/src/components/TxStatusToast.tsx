@@ -15,23 +15,24 @@ export function TxStatusToast({ status, hash, error, onClose }: Props) {
   return (
     <div
       role="status"
-      className="fixed bottom-6 right-6 z-50 w-[min(100%-2rem,22rem)] rounded-xl border border-white/10 bg-ink-soft p-4 shadow-panel"
+      className="fixed bottom-6 right-6 z-50 w-[min(100%-2rem,22rem)] rounded border border-white/10 bg-ink-soft p-4 shadow-panel"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-white">
-            {status === "pending" && "Transaction pending…"}
-            {status === "success" && "Research saved on-chain"}
-            {status === "error" && "Transaction failed"}
+          <p className="label-tech mb-1.5">▸ tx</p>
+          <p className="font-mono text-sm lowercase tracking-wide text-white">
+            {status === "pending" && "transaction pending…"}
+            {status === "success" && "research saved on-chain"}
+            {status === "error" && "transaction failed"}
           </p>
           {status === "success" && hash && (
             <a
               href={explorerTxUrl(hash)}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-1 inline-block text-xs text-accent-soft underline-offset-2 hover:underline"
+              className="mt-2 inline-block font-mono text-xs text-accent-soft underline-offset-2 hover:underline"
             >
-              View on MonadVision
+              ↗ view on monadvision
             </a>
           )}
           {status === "error" && (
@@ -43,7 +44,7 @@ export function TxStatusToast({ status, hash, error, onClose }: Props) {
         <button
           type="button"
           onClick={onClose}
-          className="text-muted hover:text-white"
+          className="font-mono text-muted hover:text-white"
           aria-label="Dismiss"
         >
           ×

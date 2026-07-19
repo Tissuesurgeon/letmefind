@@ -13,17 +13,16 @@ export function Footer() {
       className={cn(
         "border-t py-7",
         onLanding
-          ? "relative z-10 -mt-px border-white/10 bg-ink"
-          : "border-white/10",
+          ? "relative z-10 -mt-px border-line bg-ink"
+          : "border-line",
       )}
     >
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-4 text-sm text-muted sm:flex-row sm:items-center sm:px-6">
-        <p>
-          LetMeFind — delegated hotel research, MON search credits, on-chain
-          records.
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-4 font-mono text-xs text-muted sm:flex-row sm:items-center sm:px-6">
+        <p className="lowercase tracking-[0.08em]">
+          letmefind · hotel research agent · mon credits · monad
         </p>
-        <p className="font-mono text-xs tracking-wide text-white/35">
-          Spark Hackathon
+        <p className="tracking-wide text-white/30">
+          spark hackathon <span className="text-accent/80">▊</span>
         </p>
       </div>
     </footer>

@@ -10,9 +10,9 @@ import { WalletButton } from "@/components/WalletButton";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/search", label: "Concierge" },
-  { href: "/history", label: "History" },
+  { href: "/", label: "home" },
+  { href: "/search", label: "concierge" },
+  { href: "/history", label: "history" },
 ];
 
 export function Navbar() {
@@ -24,27 +24,30 @@ export function Navbar() {
       className={cn(
         "z-50 w-full",
         onLanding
-          ? "absolute inset-x-0 top-0 border-b border-transparent bg-transparent"
-          : "sticky top-0 border-b border-white/10 bg-ink/95",
+          ? "absolute inset-x-0 top-0 border-b border-transparent bg-gradient-to-b from-ink/70 to-transparent"
+          : "sticky top-0 border-b border-line bg-ink/90 backdrop-blur-md",
       )}
     >
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
+          className="group flex items-center gap-2.5 transition-opacity hover:opacity-90"
         >
-          <Image src="/logo.svg" alt="" width={30} height={30} priority />
+          <Image src="/logo.svg" alt="" width={28} height={28} priority />
           <span
             className={cn(
-              "text-base font-semibold tracking-tight",
-              onLanding ? "text-white/90" : "text-white",
+              "font-mono text-sm font-semibold lowercase tracking-tight",
+              onLanding ? "text-ink-bright/90" : "text-ink-bright",
             )}
           >
-            LetMeFind
+            letmefind
           </span>
         </Link>
 
-        <nav className="flex items-center gap-0.5" aria-label="Primary">
+        <nav
+          className="flex items-center gap-0.5 font-mono text-xs"
+          aria-label="Primary"
+        >
           {links.map((link) => {
             const active =
               link.href === "/"
@@ -55,17 +58,15 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "px-2.5 py-1.5 text-sm tracking-tight transition-colors sm:px-3",
+                  "rounded px-2 py-1.5 lowercase tracking-wide transition-colors sm:px-2.5",
                   active
-                    ? onLanding
-                      ? "text-white underline decoration-accent/70 decoration-1 underline-offset-8"
-                      : "text-white underline decoration-accent/60 decoration-1 underline-offset-8"
+                    ? "bg-accent/10 text-accent-soft"
                     : onLanding
-                      ? "text-white/60 hover:text-white"
-                      : "text-muted hover:text-white",
+                      ? "text-white/45 hover:text-ink-bright"
+                      : "text-muted hover:text-ink-bright",
                 )}
               >
-                {link.label}
+                [{link.label}]
               </Link>
             );
           })}

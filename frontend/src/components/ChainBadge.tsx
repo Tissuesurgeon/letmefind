@@ -13,8 +13,8 @@ export function ChainBadge() {
   return (
     <div
       className={cn(
-        "hidden items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium sm:flex",
-        !isConnected && "border-white/10 text-white/50",
+        "hidden items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[11px] lowercase tracking-wide sm:flex",
+        !isConnected && "border-white/10 text-white/45",
         isConnected &&
           onMonad &&
           "border-accent/35 bg-accent/10 text-accent-soft",
@@ -31,7 +31,7 @@ export function ChainBadge() {
           isConnected && !onMonad && "bg-amber-400",
         )}
       />
-      {isConnected ? (onMonad ? "Monad Testnet" : "Wrong network") : "Monad"}
+      {isConnected ? (onMonad ? "monad testnet" : "wrong network") : "monad"}
     </div>
   );
 }

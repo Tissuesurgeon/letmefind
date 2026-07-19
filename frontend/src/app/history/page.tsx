@@ -24,12 +24,15 @@ export default function HistoryPage() {
 
   return (
     <PageShell
-      title="History"
+      title="history"
       description="Verifiable research you own — remaining search credits and saved AI research records on Monad Testnet."
       actions={
         isConnected ? (
-          <Link href="/search" className="btn-secondary h-10 px-4 text-sm">
-            Concierge
+          <Link
+            href="/search"
+            className="btn-secondary h-10 px-4 font-mono text-xs lowercase"
+          >
+            → concierge
           </Link>
         ) : undefined
       }
@@ -43,21 +46,23 @@ export default function HistoryPage() {
 
       {isConnected && (
         <div className="mb-10 max-w-xl border border-white/10 bg-ink-soft p-5">
-          <p className="text-xs font-medium tracking-wide text-accent-soft">
-            Activity
-          </p>
+          <p className="label-tech">▸ activity</p>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
             <div>
               <p className="font-mono text-2xl text-white">
                 {creditsLoading || credits === null ? "…" : credits}
               </p>
-              <p className="text-sm text-muted">search credits left</p>
+              <p className="font-mono text-[11px] lowercase tracking-wide text-muted">
+                credits left
+              </p>
             </div>
             <div>
               <p className="font-mono text-2xl text-white">
                 {history.data ? history.data.searches.length : "…"}
               </p>
-              <p className="text-sm text-muted">saved researches</p>
+              <p className="font-mono text-[11px] lowercase tracking-wide text-muted">
+                saved researches
+              </p>
             </div>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-muted">
@@ -73,8 +78,8 @@ export default function HistoryPage() {
               className="btn-primary mt-4 h-10 px-4 text-sm"
             >
               {creditStatus === "pending"
-                ? "Exchanging…"
-                : "Buy 10 credits · 0.5 MON"}
+                ? "exchanging…"
+                : "→ buy 10 · 0.5 mon"}
             </button>
           )}
         </div>
@@ -96,9 +101,11 @@ export default function HistoryPage() {
       {isConnected && history.isError && (
         <div
           role="alert"
-          className="max-w-xl rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
+          className="max-w-xl rounded border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
         >
-          <p className="font-medium text-rose-100">Couldn’t load history</p>
+          <p className="font-mono text-xs lowercase tracking-wide text-rose-100">
+            ▸ couldn’t load history
+          </p>
           <p className="mt-1 leading-relaxed">
             {(history.error as Error).message}
           </p>
@@ -110,9 +117,7 @@ export default function HistoryPage() {
 
       {isConnected && history.data && (
         <>
-          <h2 className="mb-4 text-sm font-medium text-muted">
-            Saved searches
-          </h2>
+          <h2 className="label-tech mb-4">▸ saved searches</h2>
           <HistoryTimeline records={history.data.searches} />
         </>
       )}

@@ -13,7 +13,7 @@ export function CreditsBadge() {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="hidden font-mono text-xs text-muted sm:inline">
+      <span className="hidden font-mono text-[11px] lowercase tracking-wide text-muted sm:inline">
         {isLoading || credits === null ? "…" : `${credits} credits`}
       </span>
       {(credits === 0 || credits === null) && !isLoading && (
@@ -21,9 +21,9 @@ export function CreditsBadge() {
           type="button"
           onClick={() => void buyCredits()}
           disabled={buying}
-          className="rounded border border-accent/40 bg-accent/10 px-2 py-1 text-xs font-medium text-accent-soft transition-colors hover:bg-accent/20 disabled:opacity-60"
+          className="rounded border border-accent/40 bg-accent/10 px-2 py-1 font-mono text-[11px] lowercase tracking-wide text-accent-soft transition-colors hover:bg-accent/20 disabled:opacity-60"
         >
-          {buying ? "Exchanging…" : "Buy 10 · 0.5 MON"}
+          {buying ? "exchanging…" : "→ buy 10 · 0.5 mon"}
         </button>
       )}
     </div>

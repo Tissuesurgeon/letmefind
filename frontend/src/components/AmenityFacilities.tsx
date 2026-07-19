@@ -121,9 +121,7 @@ export function AmenityFacilities({ hotel, className }: Props) {
   if (all.length === 0) {
     return (
       <section className={className}>
-        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-          Facilities
-        </h2>
+        <h2 className="label-tech">▸ facilities</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           No facilities were found in the listing data. Check the booking site
           for the full list.
@@ -135,9 +133,7 @@ export function AmenityFacilities({ hotel, className }: Props) {
   return (
     <section className={cn("space-y-8", className)}>
       <div>
-        <h2 className="text-base font-semibold tracking-tight text-white">
-          Most popular facilities
-        </h2>
+        <h2 className="label-tech">▸ most popular facilities</h2>
         <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
           {popular.map((item) => (
             <FacilityCell key={item.id} item={item} />
@@ -147,13 +143,11 @@ export function AmenityFacilities({ hotel, className }: Props) {
 
       {groups.length > 0 && (
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-white">
-            Facilities of {hotel.name}
-          </h2>
+          <h2 className="label-tech">▸ facilities of {hotel.name.toLowerCase()}</h2>
           <div className="mt-5 grid gap-8 sm:grid-cols-2">
             {groups.map((group) => (
               <div key={group.category}>
-                <h3 className="text-sm font-medium text-white/90">
+                <h3 className="font-mono text-xs lowercase tracking-wide text-white/90">
                   {group.category}
                 </h3>
                 <ul className="mt-3 space-y-2.5">

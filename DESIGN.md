@@ -2,61 +2,54 @@
 
 ## Visual Theme
 
-**Cartographic research desk** — late-evening graphite, mineral sea-glass accent, editorial type. Feels like a research tool for travelers, not a neon AI SaaS landing page.
+**Developer console for hotel research** — near-black canvas, soft off-white ink, one green accent as a cursor.
+Draws from [dev.fun](https://dev.fun/), Tinybird/Depot console systems, and dark-mode readability guidance — adapted for a travel research agent, not poker neon.
 
-Color strategy: **restrained** — tinted neutrals + one accent ≤10%.
+Color strategy: **restrained** — graphite neutrals + one green accent ≤12%.
 
 ## Color
 
 | Token | Value | Role |
 |-------|-------|------|
-| `--bg` | `#0A0E12` | Page background |
-| `--surface` | `#12181F` | Panels / raised surfaces |
-| `--surface-2` | `#1A222B` | Nested / hover surfaces |
-| `--border` | `rgba(232,236,233,0.12)` | Hairline borders |
-| `--ink` | `#E8ECE9` | Primary text |
-| `--muted` | `#8A9590` | Secondary text |
-| `--accent` | `#4DB89A` | Primary CTA / focus (mineral, not neon) |
-| `--accent-soft` | `#8FD4BF` | Links / highlights |
+| `--bg` | `#0A0A0A` | Page canvas |
+| `--surface` | `#121212` | Panels |
+| `--surface-2` | `#1A1A1A` | Nested chrome |
+| `--surface-3` | `#242424` | Raised cards |
+| `--border` | `#2E2E2E` | Hairline edges (not soft white glow) |
+| `--ink` | `#E8E8E0` | Primary text (~87% — avoids halation) |
+| `--ink-bright` | `#F5F5F0` | Display / brand |
+| `--muted` | `#8D8D85` | Secondary text |
+| `--accent` | `#3ECF8E` | Single filled CTA / live cursor |
+| `--accent-soft` | `#7AEBB0` | Links / labels |
 | `--danger` | `#E07A7A` | Errors |
-| `--success` | `#5CB89A` | Confirmed tx |
 
-Do not use purple gradients, cream/sand bodies, Tailwind-blue `#3B82F6`, neon mint glows, or multi-layer glass.
+Elevation via **surface ladder + hairline borders**, not drop shadows. Optional inset top highlight only.
 
 ## Typography
 
-- UI: **Bricolage Grotesque** — brand mark, nav, controls
-- Display: **Instrument Serif** — section headlines, quotes, Top Match explanation
-- Mono: **JetBrains Mono** — addresses, hashes, credit amounts, confidence %
-- Landing brand: `clamp(3.5rem, 11vw, 6rem)`, tracking `-0.035em`
-- Body: ~1rem / 1.55, max ~54ch on marketing
+- UI: **Geist** — body (slight +tracking on dark), controls
+- Display: **Doto** — brand + section headlines (lowercase, tight tracking)
+- Mono: **Geist Mono** — labels, brackets `[pipeline]`, prompts, logs
+- Body line-height ~1.6–1.7; display letter-spacing ~−0.03em
 
-## Layout
+## Layout & chrome
 
-- Max content width: `72rem` (6xl)
-- Landing: full-bleed hero photograph; brand is the dominant first-viewport signal
-- Marketing sections: **varied compositions** (split grids, quote-forward, definition rows) — not identical H2 + stripe-list stacks
-- Cards only for interactive result / history items
-- Search results: featured Top Match (explanation-first), then compact rows
-- Radius: `0.5rem` (desk-sharp, not soft-app)
-
-## Components
-
-- **Primary button**: solid accent, dark ink text
-- **Secondary button**: 1px border, transparent fill
-- **Panel**: solid `--surface` + border (no glass stacks)
-- **Search (hero)**: solid dark panel over photograph — light opacity, not heavy blur glass
-- **Nav active**: underline with accent, not filled pills
-- **Toast**: bottom-right, surface panel, explorer link
+- Max width: `72rem` (6xl)
+- Nav: bracket labels `[home] [concierge] [history]`; active = soft accent fill
+- Section markers: `▸ the problem`
+- CTAs: one filled green per view; ghosts elsewhere; arrows `→` / `↗`
+- Search: **terminal frame** (chrome bar + `~/ask` + ready state)
+- Radius: `0.25rem`
+- Cards only for interactive results / history
 
 ## Motion
 
-- Ease: `cubic-bezier(0.16, 1, 0.3, 1)` (ease-out-expo)
-- Landing: brand + search field reveal only
-- Top Match: single reveal
-- Respect `prefers-reduced-motion: reduce`
+- Ease: `cubic-bezier(0.16, 1, 0.3, 1)`
+- Cursor blink on brand / locked prompt
+- Live status pulse on hero badge
+- Respect `prefers-reduced-motion`
 
 ## Do / Don't
 
-Do: hero-level brand; serif for editorial moments; quiet credit ledger rows; explain why a hotel won.
-Don't: accent side-stripe chip grids, `01`/`02`/`03` mono stacks, glassmorphism, gradient text, pill spam, hero metric strips, neon mint wash.
+Do: soft off-white ink; charcoal ladder; mono tech labels; terminal frames; brand-first hero.
+Don't: pure `#fff` body text, purple gradients, cream editorial stacks, glassmorphism stacks, neon glow washes, Press Start fonts.

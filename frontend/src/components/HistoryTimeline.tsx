@@ -25,7 +25,7 @@ export function HistoryTimeline({ records }: Props) {
           transaction, it shows up here.
         </p>
         <Link href="/search" className="btn-primary mt-6 inline-flex">
-          Concierge
+          → concierge
         </Link>
       </div>
     );

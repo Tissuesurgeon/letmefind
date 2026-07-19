@@ -1,0 +1,12 @@
+# Optional: run the Next.js frontend as a Railway Docker service
+# Prefer Vercel for the frontend; use this if you want everything on Railway.
+# Set Root Directory to `frontend` and configure Docker build args for NEXT_PUBLIC_*.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/"
+healthcheckTimeout = 100
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
