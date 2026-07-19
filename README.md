@@ -290,7 +290,7 @@ Suggested flow for judges: connect wallet → buy credits (0.5 MON) → Find →
 ## Docs
 
 - [Architecture](docs/architecture.md)
-- [Deploy](docs/deploy.md)
+- [Deploy (Railway + Vercel)](docs/deploy.md)
 - [Demo script](docs/demo.md)
 - [PRODUCT.md](PRODUCT.md) / [DESIGN.md](DESIGN.md)
 
