@@ -1,7 +1,8 @@
-# Railway service config — set Root Directory to `backend`
+# Railway: leave Root Directory empty (repo root).
+# Dockerfile path is relative to the repo root.
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "Dockerfile"
+dockerfilePath = "backend/Dockerfile"
 
 [deploy]
 healthcheckPath = "/health"

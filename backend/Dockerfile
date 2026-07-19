@@ -1,5 +1,8 @@
-# LetMeFind API — Railway / container deploy
-# Context: backend/ (set Railway Root Directory to backend)
+# LetMeFind API — build from the **repository root** (Railway default).
+#   docker build -f backend/Dockerfile -t letmefind-api .
+#
+# If Railway Root Directory is set to `backend`, switch COPY paths to
+# `requirements.txt` / `.` and set dockerfilePath to `Dockerfile`.
 FROM python:3.12-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -13,13 +16,12 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install --upgrade pip \
     && pip install -r requirements.txt
 
-COPY . .
+COPY backend/ .
 
-# ABI lives at backend/abi (also mirrored in shared/ for monorepo local use)
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

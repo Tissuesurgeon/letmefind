@@ -20,8 +20,8 @@ docker compose up --build
 ## Backend → Railway
 
 1. New Railway project → **Empty service** → connect this repo.
-2. **Root Directory:** `backend`
-3. Railway reads [`backend/railway.toml`](../backend/railway.toml) and builds [`backend/Dockerfile`](../backend/Dockerfile).
+2. **Root Directory:** leave **empty** (repository root). Do **not** set it to `backend`.
+3. **Dockerfile path:** `backend/Dockerfile` (also set in [`backend/railway.toml`](../backend/railway.toml)).
 4. Set variables (same names as root `.env`):
 
 | Variable | Notes |
@@ -39,12 +39,13 @@ docker compose up --build
 5. Generate a public domain; health check is `GET /health`.
 6. Copy the public API URL into the frontend as `NEXT_PUBLIC_API_URL`.
 
-Local image:
+> **Why:** Railway’s build context is the Root Directory. With Root Directory empty, `COPY backend/requirements.txt` resolves correctly. If Root Directory is `backend` while the Dockerfile still copies `backend/requirements.txt`, the build fails with `requirements.txt: not found`.
+
+Local image (from **repo root**):
 
 ```bash
-cd backend
-docker build -t letmefind-api .
-docker run --rm -p 8000:8000 --env-file ../.env -e OLLAMA_ENABLED=false letmefind-api
+docker build -f backend/Dockerfile -t letmefind-api .
+docker run --rm -p 8000:8000 --env-file .env -e OLLAMA_ENABLED=false letmefind-api
 ```
 
 ---

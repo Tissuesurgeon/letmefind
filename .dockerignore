@@ -1,0 +1,25 @@
+# Used when building from the monorepo root (Railway / docker compose).
+.git
+.gitignore
+**/.venv
+**/node_modules
+**/__pycache__
+**/.next
+**/out
+**/.cache
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/dist
+**/*.md
+.env
+.env.*
+!.env.example
+contracts/cache
+contracts/out
+contracts/broadcast
+frontend
+docs
+.cursor
+*.log
+.DS_Store
