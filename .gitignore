@@ -1,0 +1,44 @@
+# Env — only the root .env is used (never commit secrets)
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+backend/.env
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Foundry
+contracts/cache/
+contracts/out/
+contracts/broadcast/
+# keep forge-std via git submodule (.gitmodules); ignore build artifacts only
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+
+# Impeccable local overrides
+.impeccable/config.local.json

@@ -1,0 +1,10 @@
+{
+  "network": "monad-testnet",
+  "chainId": 10143,
+  "contract": "HotelSearchRegistry",
+  "address": "0x168b10A1977c50a609ef266a317E3649e0575589",
+  "deployedAt": "2026-07-18T23:50:00Z",
+  "rpc": "https://testnet-rpc.monad.xyz",
+  "explorer": "https://testnet.monadvision.com",
+  "notes": "Includes buyCredits (0.5 MON → 10 credits) and spendCredit (1 per search)"
+}

@@ -1,0 +1,6 @@
+{
+  "framework": "next",
+  "root": "frontend",
+  "devUrl": "http://localhost:3000",
+  "entry": "frontend/src/app"
+}
