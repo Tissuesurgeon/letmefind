@@ -6,7 +6,9 @@ import json
 import logging
 import re
 from typing import Any
+from agents.search.amenities import enrich_amenities
 from agents.search.images import pick_image
+from config import get_settings
 from integrations.llm import chat_with_fallback
 from integrations.tavily import host_label
 from models import Hotel, SearchRequest
@@ -21,7 +23,7 @@ Rules:
 - Only include real hotel/property names found in the text (not search UI chrome).
 - price is total or nightly USD estimate if mentioned; else null. Numbers only.
 - rating: normalize to 0–5 scale (if site uses /10, divide by 2).
-- amenities: lowercase short tokens (wifi, pool, breakfast, gym, spa, beach, parking).
+- amenities: list EVERY facility clearly mentioned (wifi, pool, parking, breakfast, restaurant, bar, gym, spa, air conditioning, 24-hour front desk, airport shuttle, non-smoking rooms, family rooms, room service, beach, hot tub, sauna, garden, terrace, elevator, laundry, pets allowed, etc.). Prefer Booking.com-style facility names. Max 25.
 - bookingUrl: prefer a concrete listing URL from the page; else use the page URL.
 - image: MUST be one of the Candidate image URLs (listing CDN) if any fit; else null. Never invent URLs.
 - Max 5 hotels per page. Skip apartments/flights/cars.
@@ -79,11 +81,7 @@ def _heuristic_extract(
         except ValueError:
             rating = 0.0
 
-    amenities: list[str] = []
-    lowered = blob.lower()
-    for token in ("wifi", "pool", "breakfast", "gym", "spa", "beach", "parking"):
-        if token in lowered or (token == "wifi" and "wi-fi" in lowered):
-            amenities.append(token)
+    amenities = enrich_amenities(blob, existing=[])
 
     host = host_label(url)
     image = pick_image(page.get("images"))
@@ -125,14 +123,16 @@ async def extract_hotels_from_page(
         f"Page URL: {url}\n"
         f"Title: {page.get('title')}\n"
         f"{image_hint}\n\n"
-        f"{page.get('raw_content', '')[:7500]}"
+        f"{page.get('raw_content', '')[:4000]}"
     )
+    settings = get_settings()
     result = await chat_with_fallback(
         system=SYSTEM,
         user=text,
         json_mode=True,
         temperature=0.1,
-        max_tokens=1200,
+        max_tokens=700,
+        provider=settings.extract_llm_provider,
     )
     if result is None:
         return _heuristic_extract(page, req)
@@ -168,14 +168,21 @@ async def extract_hotels_from_page(
             reviews = int(item.get("reviewCount") or item.get("reviews") or 0)
         except (TypeError, ValueError):
             reviews = 0
-        amenities = [
-            str(a).lower()
+        raw_amenities = [
+            str(a)
             for a in (item.get("amenities") or [])
             if str(a).strip()
         ]
         booking = str(item.get("bookingUrl") or item.get("booking_url") or url)
         location = str(item.get("location") or req.destination)
         desc = str(item.get("description") or "")[:400]
+        # Merge LLM amenities with facilities detected in page/description text.
+        amenities = enrich_amenities(
+            page.get("raw_content", "")[:4000],
+            desc,
+            name,
+            existing=raw_amenities,
+        )
         # Only accept listing-platform URLs; prefer candidates from this page.
         llm_image = str(item.get("image") or item.get("imageUrl") or item.get("photo") or "")
         if llm_image and llm_image not in page_images and not any(
@@ -197,7 +204,7 @@ async def extract_hotels_from_page(
                 location=location[:160],
                 image=image,
                 bookingUrl=booking,
-                amenities=amenities[:12],
+                amenities=amenities,
                 reviewCount=max(0, reviews),
                 description=desc,
                 source=host_label(booking) if booking else host,
@@ -215,9 +222,11 @@ async def extract_all(
     if not pages:
         return []
 
-    # Ollama serves one model at a time — stampeding it with 12 chats
-    # causes multi-minute timeouts. Keep extract concurrency low.
-    sem = asyncio.Semaphore(2)
+    # Cloud extract (Qwen) can take higher concurrency; keep modest for rate limits.
+    settings = get_settings()
+    extract_provider = (settings.extract_llm_provider or "qwen").lower().strip()
+    concurrency = 4 if extract_provider == "qwen" and settings.qwen_configured else 2
+    sem = asyncio.Semaphore(concurrency)
 
     async def _one(page: dict[str, Any]) -> list[Hotel]:
         async with sem:

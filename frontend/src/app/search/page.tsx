@@ -35,6 +35,7 @@ function SearchInner() {
   const [stage, setStage] = useState<Stage>("planning");
   const [spendTxHash, setSpendTxHash] = useState<string | null>(null);
   const [gateError, setGateError] = useState("");
+  const [searchError, setSearchError] = useState("");
   const [spending, setSpending] = useState(false);
   const autoSavedFor = useRef<string | null>(null);
   const { save, reset, status, hash, error } = useSaveResearch();
@@ -57,23 +58,33 @@ function SearchInner() {
     queryKey: ["search", q, spendTxHash],
     queryFn: () => searchHotels(q, address!, spendTxHash!),
     enabled: canSearch,
-    retry: 1,
+    // No retry: failed searches refund the spend; retrying the same tx is settled.
+    retry: false,
   });
 
   useEffect(() => {
     if (!canSearch) return;
     if (query.isFetching) {
       setStage("planning");
-      const t1 = window.setTimeout(() => setStage("searching"), 700);
-      const t2 = window.setTimeout(() => setStage("ranking"), 1600);
+      const t1 = window.setTimeout(() => setStage("searching"), 500);
+      const t2 = window.setTimeout(() => setStage("ranking"), 1200);
       return () => {
         window.clearTimeout(t1);
         window.clearTimeout(t2);
       };
     }
-    if (query.isError) setStage("error");
-    else if (query.isSuccess) {
+    if (query.isError) {
+      setStage("error");
+      setSearchError(
+        (query.error as Error).message ||
+          "Search failed. Your credit should be refunded.",
+      );
+      // Backend refunds the credit on failure — clear spend so the next Ask burns a new one.
+      setSpendTxHash(null);
+      void refetchCredits();
+    } else if (query.isSuccess) {
       setStage("done");
+      setSearchError("");
       void refetchCredits();
     }
   }, [
@@ -108,6 +119,7 @@ function SearchInner() {
     async (text: string) => {
       if (!isConnected || !address) return;
       setGateError("");
+      setSearchError("");
       resetCredits();
 
       if (credits !== null && credits < 1) {
@@ -248,10 +260,23 @@ function SearchInner() {
         </div>
       )}
 
-      {isConnected && q && !spendTxHash && !spending && (
+      {searchError && (
+        <div
+          role="alert"
+          className="mt-4 max-w-2xl rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
+        >
+          <p className="font-medium text-rose-100">Search failed</p>
+          <p className="mt-1 leading-relaxed">{searchError}</p>
+          <p className="mt-2 text-rose-100/80">
+            Failed research does not keep your credit — ask again when ready.
+          </p>
+        </div>
+      )}
+
+      {isConnected && q && !spendTxHash && !spending && !searchError && (
         <p className="mt-6 text-sm text-muted">
-          Press Find to burn 1 credit on-chain and let the concierge research this
-          request.
+          Press Ask to burn 1 credit on-chain and let the concierge research this
+          request. If research fails, that credit is refunded automatically.
         </p>
       )}
 
@@ -276,18 +301,6 @@ function SearchInner() {
           />
 
           <div className="min-w-0 space-y-6">
-            {query.isError && (
-              <div
-                role="alert"
-                className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
-              >
-                <p className="font-medium text-rose-100">Search failed</p>
-                <p className="mt-1 leading-relaxed">
-                  {(query.error as Error).message}
-                </p>
-              </div>
-            )}
-
             {(spending || query.isFetching) && (
               <div className="space-y-4" aria-live="polite" aria-busy="true">
                 <div className="flex justify-end">

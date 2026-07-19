@@ -14,14 +14,14 @@ logger = logging.getLogger(__name__)
 async def discover_pages(
     queries: list[str],
     *,
-    max_urls: int = 12,
+    max_urls: int = 6,
 ) -> list[dict[str, Any]]:
     """Return unique {title, url, content} hits, preferred domains first."""
     if not queries:
         return []
 
     batches = await asyncio.gather(
-        *[tavily_client.search(q, max_results=4) for q in queries],
+        *[tavily_client.search(q, max_results=3) for q in queries],
         return_exceptions=True,
     )
 

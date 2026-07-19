@@ -5,14 +5,21 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from agents.graph import run_search
 from cache import put as cache_put
 from config import get_settings
 from hashing import compute_search_hash
-from integrations.monad import credits_of, get_user_searches, verify_credit_spent
+from integrations.monad import (
+    credits_of,
+    get_user_searches,
+    is_spend_settled,
+    refund_credit,
+    settle_spend,
+    verify_credit_spent,
+)
 from models import (
     CreditsResponse,
     HistoryResponse,
@@ -89,8 +96,36 @@ async def api_credits(address: str) -> CreditsResponse:
     )
 
 
+def _refund_failed_search(wallet: str, spend_tx: str, detail: str, status: int) -> None:
+    """Refund the spent credit, then raise with a clear message for the client."""
+    refunded = refund_credit(wallet, spend_tx)
+    if refunded:
+        detail = f"{detail} Your search credit was refunded on-chain."
+    else:
+        detail = (
+            f"{detail} Credit refund failed — your spend tx is {spend_tx}. "
+            "Try again or contact support."
+        )
+    raise HTTPException(status_code=status, detail=detail)
+
+
+def _settle_spend_background(spend_tx_hash: str) -> None:
+    """Mark a successful spend as settled without blocking the HTTP response."""
+    try:
+        if not settle_spend(spend_tx_hash):
+            logger.warning(
+                "Background settleSpend failed for %s — credit kept burned",
+                spend_tx_hash,
+            )
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Background settleSpend crashed for %s: %s", spend_tx_hash, exc)
+
+
 @app.post("/api/search", response_model=SearchResponse)
-async def api_search(body: SearchInput) -> SearchResponse:
+async def api_search(
+    body: SearchInput,
+    background_tasks: BackgroundTasks,
+) -> SearchResponse:
     if not _valid_address(body.wallet_address):
         raise HTTPException(status_code=400, detail="Invalid wallet address")
     if not body.spend_tx_hash or not body.spend_tx_hash.startswith("0x"):
@@ -105,20 +140,47 @@ async def api_search(body: SearchInput) -> SearchResponse:
             detail="Invalid or missing CreditSpent transaction for this wallet",
         )
 
-    query, recommendations, assistant_message, error = await run_search(
-        body.text.strip()
-    )
+    if is_spend_settled(body.spend_tx_hash):
+        raise HTTPException(
+            status_code=402,
+            detail="This credit spend was already used or refunded. Spend a new credit to search.",
+        )
+
+    try:
+        query, recommendations, assistant_message, error = await run_search(
+            body.text.strip()
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Search crashed: %s", exc)
+        _refund_failed_search(
+            body.wallet_address,
+            body.spend_tx_hash,
+            "Search failed unexpectedly.",
+            status=500,
+        )
+
     if error:
-        raise HTTPException(status_code=400, detail=error)
+        _refund_failed_search(
+            body.wallet_address,
+            body.spend_tx_hash,
+            error,
+            status=400,
+        )
     assert query is not None
     if not recommendations:
-        raise HTTPException(
-            status_code=404,
-            detail=(
+        _refund_failed_search(
+            body.wallet_address,
+            body.spend_tx_hash,
+            (
                 "No hotels found for this query. Try a broader destination "
                 "or different amenities."
             ),
+            status=404,
         )
+
+    # Don't wait for on-chain settle before returning results.
+    background_tasks.add_task(_settle_spend_background, body.spend_tx_hash)
+
     return SearchResponse(
         query=query,
         recommendations=recommendations,

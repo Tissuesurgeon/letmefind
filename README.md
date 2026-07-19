@@ -273,7 +273,7 @@ forge script script/Deploy.s.sol \
 
 Copy the deployed address into root `.env` as `HOTEL_REGISTRY_ADDRESS` and `NEXT_PUBLIC_HOTEL_REGISTRY_ADDRESS`. See also `contracts/deployments/monad-testnet.json`.
 
-**Credits:** `buyCredits()` payable requires exactly `0.5 ether` (0.5 MON) and adds 10 credits; `spendCredit()` burns 1 before each Find. The API verifies the spend transaction.
+**Credits:** `buyCredits()` payable requires exactly `0.5 ether` (0.5 MON) and adds 10 credits; `spendCredit()` burns 1 before each Find. The API verifies the spend transaction. If research fails (planner error, crash, or no hotels), the backend owner calls `refundCredit` and restores that credit; successful searches call `settleSpend` so the same spend cannot be reused.
 
 ---
 

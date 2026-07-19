@@ -97,18 +97,25 @@ async def chat_with_fallback(
     json_mode: bool = False,
     temperature: float = 0.4,
     max_tokens: int = 512,
+    provider: str | None = None,
 ) -> tuple[str, str] | None:
     """Return ``(text, provider)`` from the first successful LLM, or ``None``.
 
-    Provider selection follows ``settings.llm_provider``:
+    Provider selection follows ``provider`` override or ``settings.llm_provider``:
     - ``rules``: skip LLMs (heuristics only)
     - ``auto``: race Ollama and Qwen; first success wins
     - ``ollama`` / ``qwen``: that provider only
     """
     settings = get_settings()
-    provider = settings.llm_provider.lower().strip()
-    if provider == "rules":
+    selected = (provider or settings.llm_provider).lower().strip()
+    if selected == "rules":
         return None
+    # If Qwen-only was requested but not configured, fall back to global setting.
+    if selected == "qwen" and not settings.qwen_configured:
+        selected = settings.llm_provider.lower().strip()
+        if selected == "rules":
+            return None
+    provider = selected
 
     kwargs = {
         "system": system,

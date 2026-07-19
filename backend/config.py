@@ -19,6 +19,8 @@ class Settings(BaseSettings):
 
     # LLM: race Ollama (Granite) + Qwen; first success wins
     llm_provider: str = "auto"  # auto | ollama | qwen | rules
+    # Page extract runs many parallel chats — prefer cloud Qwen to avoid Ollama stampede.
+    extract_llm_provider: str = "qwen"  # qwen | auto | ollama | rules
     ollama_enabled: bool = True
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "granite4.1:8b"
@@ -35,6 +37,7 @@ class Settings(BaseSettings):
 
     monad_rpc_url: str = "https://testnet-rpc.monad.xyz"
     hotel_registry_address: str = ""
+    deployer_private_key: str = ""
 
     cors_origins: str = "http://localhost:3000"
     backend_host: str = "0.0.0.0"

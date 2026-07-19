@@ -29,7 +29,7 @@ export const config = createConfig({
 
 /** Monad Testnet HotelSearchRegistry (credits + saveSearch). */
 const DEPLOYED_REGISTRY =
-  "0x168b10A1977c50a609ef266a317E3649e0575589" as `0x${string}`;
+  "0x8795D28d1665ABe53578343365776DD93E6FB0B5" as `0x${string}`;
 
 export const REGISTRY_ADDRESS = (process.env
   .NEXT_PUBLIC_HOTEL_REGISTRY_ADDRESS ||
@@ -104,6 +104,44 @@ export const registryAbi = [
       { name: "user", type: "address", indexed: true },
       { name: "remaining", type: "uint256", indexed: false },
     ],
+  },
+  {
+    type: "function",
+    name: "isSpendSettled",
+    stateMutability: "view",
+    inputs: [{ name: "spendTxHash", type: "bytes32" }],
+    outputs: [{ name: "", type: "bool" }],
+  },
+  {
+    type: "function",
+    name: "refundCredit",
+    stateMutability: "nonpayable",
+    inputs: [
+      { name: "user", type: "address" },
+      { name: "spendTxHash", type: "bytes32" },
+    ],
+    outputs: [],
+  },
+  {
+    type: "function",
+    name: "settleSpend",
+    stateMutability: "nonpayable",
+    inputs: [{ name: "spendTxHash", type: "bytes32" }],
+    outputs: [],
+  },
+  {
+    type: "event",
+    name: "CreditRefunded",
+    inputs: [
+      { name: "user", type: "address", indexed: true },
+      { name: "spendTxHash", type: "bytes32", indexed: true },
+      { name: "remaining", type: "uint256", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "CreditSettled",
+    inputs: [{ name: "spendTxHash", type: "bytes32", indexed: true }],
   },
   {
     type: "event",

@@ -25,7 +25,7 @@ function loadRootEnv() {
 
 loadRootEnv();
 
-const DEPLOYED_REGISTRY = "0x168b10A1977c50a609ef266a317E3649e0575589";
+const DEPLOYED_REGISTRY = "0x8795D28d1665ABe53578343365776DD93E6FB0B5";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 const registryAddress =

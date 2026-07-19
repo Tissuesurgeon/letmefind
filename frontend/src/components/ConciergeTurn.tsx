@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 
 import { RecommendationCard } from "@/components/RecommendationCard";
+import { cacheSearchResults } from "@/lib/hotel-insights-store";
 import type { RankedHotel, SearchRequest } from "@/types";
 
 type Props = {
@@ -26,6 +28,15 @@ export function ConciergeTurn({
   saving,
   autoSaveStatus = "idle",
 }: Props) {
+  useEffect(() => {
+    if (hotels.length === 0) return;
+    cacheSearchResults({
+      hotels,
+      query: parsed ?? null,
+      userText,
+    });
+  }, [hotels, parsed, userText]);
+
   return (
     <div className="space-y-6">
       <div className="flex justify-end">

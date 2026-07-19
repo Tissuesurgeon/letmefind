@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 from typing import Any
@@ -12,6 +13,8 @@ from agents.search.images import extract_images_from_html, normalize_image_url
 from integrations import tavily as tavily_client
 
 logger = logging.getLogger(__name__)
+
+_HTTPX_FALLBACK_CONCURRENCY = 4
 
 
 def _strip_html(html: str) -> str:
@@ -66,7 +69,9 @@ async def fetch_pages(hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
     extracted = await tavily_client.extract_urls(urls)
     by_url = {e["url"]: e for e in extracted}
 
-    pages: list[dict[str, Any]] = []
+    need_fallback: list[dict[str, Any]] = []
+    pages_by_url: dict[str, dict[str, Any]] = {}
+
     for hit in hits:
         url = hit["url"]
         ext = by_url.get(url) or {}
@@ -74,26 +79,56 @@ async def fetch_pages(hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
         images = list(ext.get("images") or [])
         hit_images = list(hit.get("images") or [])
 
-        if not content:
-            content, http_images = await _httpx_fetch(url)
-            images = _merge_images(images, http_images, hit_images, page_url=url)
-        else:
-            images = _merge_images(images, hit_images, page_url=url)
-
-        if not content:
-            # Still useful: keep search snippet for extractor
-            content = hit.get("content") or ""
-        if not content:
-            continue
-        pages.append(
-            {
+        if content:
+            pages_by_url[url] = {
                 "url": url,
                 "title": hit.get("title") or "",
                 "snippet": hit.get("content") or "",
                 "raw_content": content,
-                "images": images,
+                "images": _merge_images(images, hit_images, page_url=url),
             }
+        else:
+            need_fallback.append(hit)
+
+    if need_fallback:
+        sem = asyncio.Semaphore(_HTTPX_FALLBACK_CONCURRENCY)
+
+        async def _fallback(hit: dict[str, Any]) -> tuple[str, str | None, list[str]]:
+            url = hit["url"]
+            async with sem:
+                content, http_images = await _httpx_fetch(url)
+            return url, content, http_images
+
+        results = await asyncio.gather(
+            *[_fallback(h) for h in need_fallback],
+            return_exceptions=True,
         )
+        for hit, result in zip(need_fallback, results, strict=False):
+            url = hit["url"]
+            if isinstance(result, Exception):
+                logger.debug("httpx fallback error %s: %s", url, result)
+                content, http_images = None, []
+            else:
+                _u, content, http_images = result
+            if not content:
+                content = hit.get("content") or ""
+            if not content:
+                continue
+            pages_by_url[url] = {
+                "url": url,
+                "title": hit.get("title") or "",
+                "snippet": hit.get("content") or "",
+                "raw_content": content,
+                "images": _merge_images(
+                    list((by_url.get(url) or {}).get("images") or []),
+                    http_images,
+                    list(hit.get("images") or []),
+                    page_url=url,
+                ),
+            }
+
+    # Preserve discover order (OTA-preferred first)
+    pages = [pages_by_url[h["url"]] for h in hits if h["url"] in pages_by_url]
 
     with_photos = sum(1 for p in pages if p.get("images"))
     logger.info(

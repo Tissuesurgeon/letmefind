@@ -22,7 +22,8 @@ async def run_research(req: SearchRequest) -> list[Hotel]:
     queries = generate_queries(req)
     logger.info("Generated %d search queries for %s", len(queries), req.destination)
 
-    hits = await discover_pages(queries, max_urls=12)
+    # Prefer OTA hosts (discover_pages sorts preferred first), cap pages hard.
+    hits = await discover_pages(queries, max_urls=6)
     if not hits:
         logger.warning("No web search hits for %s", req.destination)
         return []

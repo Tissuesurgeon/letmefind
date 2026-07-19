@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from typing import Any
@@ -261,16 +262,43 @@ async def rank(
         confidence = max(55, confidence) if hotel.rating or hotel.price else max(40, confidence)
         confidences.append((hotel, confidence))
 
-    explanations = await _llm_explanations(confidences, req)
+    # Build provisional ranked list (heuristics) so narrative can run in parallel.
+    provisional: list[RankedHotel] = []
+    for idx, (hotel, confidence) in enumerate(confidences):
+        explanation = _heuristic_explanation(hotel, req, confidence)
+        reasons = _match_reasons(hotel, req)
+        provisional.append(
+            RankedHotel(
+                **hotel.model_dump(by_alias=True),
+                confidence=confidence,
+                explanation=explanation,
+                isTopMatch=idx == 0,
+                matchReasons=reasons[:5],
+            )
+        )
+
+    # LLM-explain top 3 only; narrative + explanations in parallel.
+    expl_result, narr_result = await asyncio.gather(
+        _llm_explanations(confidences[:3], req),
+        _llm_assistant_message(provisional, req),
+        return_exceptions=True,
+    )
+    explanations: dict[str, str] = (
+        expl_result if isinstance(expl_result, dict) else {}
+    )
+    narrative: str | None = (
+        narr_result if isinstance(narr_result, str) else None
+    )
+    if isinstance(expl_result, Exception):
+        logger.warning("Ranking explanations failed: %s", expl_result)
+    if isinstance(narr_result, Exception):
+        logger.warning("Concierge narrative failed: %s", narr_result)
 
     ranked: list[RankedHotel] = []
     for idx, (hotel, confidence) in enumerate(confidences):
-        explanation = explanations.get(hotel.id) or _heuristic_explanation(
-            hotel, req, confidence
-        )
-        reasons = _match_reasons(hotel, req)
+        explanation = explanations.get(hotel.id) or provisional[idx].explanation
+        reasons = list(provisional[idx].match_reasons)
         if explanation and explanation not in reasons and len(reasons) < 5:
-            # Soft fallback blurb as last bullet when dimension list is short
             short = explanation.split(".")[0].strip()
             if short and len(short) < 120:
                 reasons = reasons + [short]
@@ -284,7 +312,6 @@ async def rank(
             )
         )
 
-    narrative = await _llm_assistant_message(ranked, req)
     if not narrative:
         narrative = _heuristic_assistant_message(ranked, req)
     return ranked, narrative
