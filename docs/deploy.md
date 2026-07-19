@@ -123,7 +123,7 @@ Do **not** use the frontend Dockerfile on Vercel — Vercel builds Next.js nativ
 
 | Variable | Example |
 |----------|---------|
-| `NEXT_PUBLIC_API_URL` | `https://letmefind-api.up.railway.app` |
+| `NEXT_PUBLIC_API_URL` | `https://your-api.up.railway.app` (must include `https://`, no trailing slash) |
 | `NEXT_PUBLIC_HOTEL_REGISTRY_ADDRESS` | Same registry as Railway |
 | `NEXT_PUBLIC_MONAD_RPC_URL` | `https://testnet-rpc.monad.xyz` |
 | `NEXT_PUBLIC_MONAD_CHAIN_ID` | `10143` |
@@ -205,6 +205,7 @@ docker run --rm -p 8000:8000 --env-file .env \
 |---------|-----|
 | `requirements.txt: not found` on Railway | Clear **Root Directory**; Dockerfile path = `backend/Dockerfile` |
 | API builds but `/health` fails | Check deploy logs; ensure `PORT` is unset/overridden only by Railway; confirm process is `uvicorn` |
+| Invalid rewrite / `destination` does not start with `http` | `NEXT_PUBLIC_API_URL` must be a full URL like `https://….up.railway.app`. The unused `/backend-api` rewrite was removed so a bad value no longer fails the build. |
 | Frontend calls `localhost:8000` in production | Set `NEXT_PUBLIC_API_URL` on Vercel and **redeploy** |
 | CORS blocked | Add exact Vercel origin(s) to Railway `CORS_ORIGINS` (scheme + host, no path) |
 | Vercel `ERESOLVE` / `use-sync-external-store` peer warnings | Already handled via `overrides` + `npm ci --legacy-peer-deps` in `frontend/`. Confirm Root Directory is `frontend`. |

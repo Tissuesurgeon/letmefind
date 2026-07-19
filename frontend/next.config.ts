@@ -27,7 +27,22 @@ loadRootEnv();
 
 const DEPLOYED_REGISTRY = "0x8795D28d1665ABe53578343365776DD93E6FB0B5";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+/** Normalize API base URL for client env (trim, strip trailing slash, add https if needed). */
+function normalizeApiUrl(raw: string | undefined): string {
+  let value = (raw || "").trim().replace(/^["']|["']$/g, "");
+  if (!value) return "http://127.0.0.1:8000";
+  value = value.replace(/\/$/, "");
+  if (
+    !value.startsWith("http://") &&
+    !value.startsWith("https://") &&
+    !value.startsWith("/")
+  ) {
+    value = `https://${value}`;
+  }
+  return value;
+}
+
+const apiUrl = normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL);
 const registryAddress =
   process.env.NEXT_PUBLIC_HOTEL_REGISTRY_ADDRESS ||
   process.env.HOTEL_REGISTRY_ADDRESS ||
@@ -42,9 +57,8 @@ const monadChainId = process.env.NEXT_PUBLIC_MONAD_CHAIN_ID || "10143";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Required for the frontend Dockerfile (Railway / container deploys).
-  // Vercel also supports standalone builds.
-  output: "standalone",
+  // Standalone is for Docker/Railway. Vercel’s native builder should not use it.
+  ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
   env: {
     NEXT_PUBLIC_API_URL: apiUrl,
     NEXT_PUBLIC_HOTEL_REGISTRY_ADDRESS: registryAddress,
@@ -65,14 +79,9 @@ const nextConfig: NextConfig = {
       : externals;
     return config;
   },
-  async rewrites() {
-    return [
-      {
-        source: "/backend-api/:path*",
-        destination: `${apiUrl}/:path*`,
-      },
-    ];
-  },
+  // No /backend-api rewrite — the client calls NEXT_PUBLIC_API_URL directly
+  // (long agent runs exceed Next proxy idle timeouts). An invalid env value
+  // here was failing `next build` on Vercel with "Invalid rewrite found".
 };
 
 export default nextConfig;
