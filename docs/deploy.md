@@ -111,6 +111,7 @@ Push to the connected branch, or use **Deploy** in the Railway UI after changing
 |---------|--------|
 | **Framework Preset** | Next.js |
 | **Root Directory** | `frontend` |
+| **Node.js Version** | `24.x` (via `engines` in `frontend/package.json`) |
 | **Install Command** | `npm ci --legacy-peer-deps` (from [`frontend/vercel.json`](../frontend/vercel.json)) |
 | **Build Command** | `npm run build` |
 
@@ -207,6 +208,7 @@ docker run --rm -p 8000:8000 --env-file .env \
 | Frontend calls `localhost:8000` in production | Set `NEXT_PUBLIC_API_URL` on Vercel and **redeploy** |
 | CORS blocked | Add exact Vercel origin(s) to Railway `CORS_ORIGINS` (scheme + host, no path) |
 | Vercel `ERESOLVE` / `use-sync-external-store` peer warnings | Already handled via `overrides` + `npm ci --legacy-peer-deps` in `frontend/`. Confirm Root Directory is `frontend`. |
+| Vercel `Node.js Version 20.x is deprecated` | Set `"engines": { "node": "24.x" }` in `frontend/package.json` (already done). In Vercel → Settings → General → Node.js Version, pick **24.x** if the dashboard override is still on 20. |
 | Vercel install shows only `npm warn deprecated …` | Those are **warnings**, not the failure. Scroll to the end for `Error:` / `ELIFECYCLE` / prerender lines. |
 | Prerender / `TypeError` on `/` during `next build` | Fixed via wagmi SSR (`cookieStorage` + `cookieToInitialState` in the root layout). Redeploy after pulling latest. |
 | Search returns no hotels | `TAVILY_API_KEY` missing/invalid |

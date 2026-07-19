@@ -68,8 +68,9 @@ export default function LandingPage() {
               Describe the hotel you want. An AI agent finds it.
             </h1>
             <p className="mt-4 max-w-[34rem] text-base leading-[1.65] text-white/55 sm:text-[1.05rem]">
-              Plain English in. Ranked stays with reasons out. Prepaid in MON —
-              optional research saved on Monad.
+              Tell us destination, budget, and must-haves in plain English. We
+              search live listings, score the best matches, and show why each
+              stay fits — so you skip hours of tab-hopping.
             </p>
           </motion.div>
 
