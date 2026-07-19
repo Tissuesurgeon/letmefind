@@ -206,7 +206,9 @@ docker run --rm -p 8000:8000 --env-file .env \
 | API builds but `/health` fails | Check deploy logs; ensure `PORT` is unset/overridden only by Railway; confirm process is `uvicorn` |
 | Frontend calls `localhost:8000` in production | Set `NEXT_PUBLIC_API_URL` on Vercel and **redeploy** |
 | CORS blocked | Add exact Vercel origin(s) to Railway `CORS_ORIGINS` (scheme + host, no path) |
-| Vercel `ERESOLVE` / `use-sync-external-store` peer warnings | Already handled via `overrides` + `npm ci --legacy-peer-deps` in `frontend/`. Confirm Root Directory is `frontend`. Paste the **full** build log if it still fails after install. |
+| Vercel `ERESOLVE` / `use-sync-external-store` peer warnings | Already handled via `overrides` + `npm ci --legacy-peer-deps` in `frontend/`. Confirm Root Directory is `frontend`. |
+| Vercel install shows only `npm warn deprecated …` | Those are **warnings**, not the failure. Scroll to the end for `Error:` / `ELIFECYCLE` / prerender lines. |
+| Prerender / `TypeError` on `/` during `next build` | Fixed via wagmi SSR (`cookieStorage` + `cookieToInitialState` in the root layout). Redeploy after pulling latest. |
 | Search returns no hotels | `TAVILY_API_KEY` missing/invalid |
 | LLM / ranking weak or empty | `QWEN_API_KEY` + `OLLAMA_ENABLED=false` |
 | Credit spend / refund fails | `HOTEL_REGISTRY_ADDRESS` + `DEPLOYER_PRIVATE_KEY` must match the deployed owner |

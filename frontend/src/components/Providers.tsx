@@ -2,15 +2,30 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { WagmiProvider } from "wagmi";
+import { type State, WagmiProvider } from "wagmi";
 
 import { config } from "@/lib/wagmi";
 
-export function Providers({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(() => new QueryClient());
+type Props = {
+  children: ReactNode;
+  initialState?: State;
+};
+
+export function Providers({ children, initialState }: Props) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            // Avoid refetch storms during hydration / wallet reconnect.
+            staleTime: 30_000,
+          },
+        },
+      }),
+  );
 
   return (
-    <WagmiProvider config={config}>
+    <WagmiProvider config={config} initialState={initialState}>
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </WagmiProvider>
   );

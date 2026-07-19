@@ -1,14 +1,13 @@
-"use client";
-
-// Import injected from @wagmi/core — NOT wagmi/connectors.
-// The connectors barrel pulls in baseAccount → Coinbase CDP → missing @x402 deps.
-import { createConfig, http, injected } from "wagmi";
+import { cookieStorage, createConfig, createStorage, http, injected } from "wagmi";
 
 import { monadTestnet } from "./chain";
 
 /**
  * Prefer EIP-6963 discovered wallets (MetaMask, Rabby, etc.).
  * Keep a single injected() fallback for browsers that only expose window.ethereum.
+ *
+ * SSR: cookie storage + initialState from the root layout (see wagmi SSR guide).
+ * Do not mark this module "use client" — the config is shared with the server layout.
  */
 export const config = createConfig({
   chains: [monadTestnet],
@@ -19,12 +18,15 @@ export const config = createConfig({
     }),
   ],
   multiInjectedProviderDiscovery: true,
+  storage: createStorage({
+    storage: cookieStorage,
+  }),
+  ssr: true,
   transports: {
     [monadTestnet.id]: http(
       process.env.NEXT_PUBLIC_MONAD_RPC_URL || "https://testnet-rpc.monad.xyz",
     ),
   },
-  ssr: true,
 });
 
 /** Monad Testnet HotelSearchRegistry (credits + saveSearch). */

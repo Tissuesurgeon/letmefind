@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { Doto, Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import { cookieToInitialState } from "wagmi";
 
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { Providers } from "@/components/Providers";
+import { config } from "@/lib/wagmi";
 
 import "./globals.css";
 
@@ -27,7 +30,9 @@ const mono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("http://localhost:3000"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  ),
   title: "LetMeFind — Autonomous AI Hotel Search",
   description:
     "Delegated hotel research: describe a stay in plain English, exchange MON for search credits, get explainable recommendations, and save research on Monad Testnet.",
@@ -46,14 +51,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const headerList = await headers();
+  const initialState = cookieToInitialState(
+    config,
+    headerList.get("cookie"),
+  );
+
   return (
     <html
       lang="en"
       className={`${sans.variable} ${display.variable} ${mono.variable}`}
     >
       <body className="min-h-screen font-sans antialiased">
-        <Providers>
+        <Providers initialState={initialState}>
           <div className="flex min-h-screen flex-col">
             <Navbar />
             <main className="flex-1">{children}</main>
